@@ -96,6 +96,38 @@ button:focus-visible,.tile:focus-visible{outline:2px solid var(--amber);outline-
 .rv p{margin:0 0 6px;font-weight:500}
 .rv .a{font-size:13.5px} .rv .a.g{color:var(--good)} .rv .a.b{color:var(--bad)}
 .empty{color:var(--muted);text-align:center;padding:30px 10px}
+.askhero{width:100%;display:flex;gap:12px;align-items:center;text-align:left;background:var(--teal);color:var(--on-teal);border:0;border-radius:16px;padding:16px;font:inherit;cursor:pointer;margin-bottom:6px}
+.askhero .ic{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}
+.askhero .ic svg{width:24px;height:24px}
+.askhero b{display:block;font-family:var(--display);font-size:17px}
+.askhero small{opacity:.85;font-size:13px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chips button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:var(--on-teal)}
+.askbox textarea{width:100%;min-height:84px;resize:vertical;font:inherit;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.askbox textarea:focus{outline:2px solid var(--teal);outline-offset:1px}
+.sugs{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.sugs button{font:inherit;font-size:13.5px;text-align:left;background:transparent;border:1px dashed var(--line);border-radius:10px;padding:8px 12px;color:var(--muted);cursor:pointer}
+.qa{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-top:14px}
+.qa-q{display:flex;gap:10px;align-items:flex-start;padding:14px 16px;border-bottom:1px solid var(--line)}
+.qa-q p{flex:1;margin:0;font-weight:600;min-width:0}
+.qa-q button{background:none;border:0;color:var(--muted);cursor:pointer;padding:2px;font-size:16px}
+.qa-q button[aria-pressed="true"]{color:var(--amber)}
+.qa-a{padding:14px 16px;border-inline-start:3px solid var(--amber);margin:12px 16px;padding-block:4px}
+.src{font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.src b{color:var(--teal)}
+.qa-a p,.qa-a li{font-size:14.5px}
+.qa-a p{margin:0 0 8px}
+.qa-a ul{margin:0 0 8px;padding-left:18px}
+.thinking{color:var(--muted);font-size:14px;padding:16px}
+.fb{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px 16px}
+.fb button{font:inherit;font-size:13.5px;font-weight:600;background:transparent;border:1.5px solid;border-radius:12px;padding:10px 8px;cursor:pointer}
+.fb .f1{grid-column:1/-1;color:var(--good);border-color:var(--good)}
+.fb .f2{grid-column:1/-1;color:var(--bad);border-color:var(--bad)}
+.fb .f3{color:var(--teal);border-color:var(--teal)}
+.fb .f4{color:var(--amber);border-color:var(--amber)}
+.note{margin:0 16px 16px;background:var(--teal-soft);border-radius:12px;padding:10px 12px;font-size:13.5px}
+.note textarea{width:100%;min-height:56px;margin-top:6px;font:inherit;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px}
 footer{text-align:center;font-size:12px;color:var(--muted);padding-top:28px}
 footer b{letter-spacing:.05em;color:var(--amber)}
 </style>
@@ -168,11 +200,13 @@ function home(){stop();setTop('MedMCQ');
  let n=0,done=0,ok=0;DATA.forEach(s=>{const t=subjStats(s);n+=t.n;done+=t.done;ok+=t.ok});
  const wrong=Object.values(P).filter(r=>!r.ok).length;
  view.innerHTML=`<div class="hello"><h2>Ready to practise?</h2><p>Pick a subject, then a system.</p></div>
+ <button class="askhero" type="button" id="askb"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.3 2.4c-.5.2-.8.6-.8 1.1v.5M12 16h.01"/></svg></span><span><b>Ask the assistant</b><small>Get answers from the course sources</small></span></button>
  <div class="stats"><div class="stat"><b>${done}/${n}</b><span>Answered</span></div><div class="stat"><b>${done?Math.round(ok/done*100):0}%</b><span>Accuracy</span></div><div class="stat"><b>${wrong}</b><span>To review</span></div></div>
  <div class="label">Subjects</div><div class="grid">${DATA.map(s=>{const t=subjStats(s);return `<button class="tile" type="button" data-s="${s.id}"><span class="ic">${svg(s.icon)}</span><b>${s.name}</b><small>Based on ${s.ref}<br>${t.n} questions · ${s.branches.length} systems</small><span class="bar"><i style="width:${t.n?t.done/t.n*100:0}%"></i></span></button>`}).join('')}</div>
  <div class="label">Revision</div><button class="wide" type="button" id="mist"><span class="grow"><b>My mistakes</b><small>Questions you got wrong</small></span><span class="pill">${wrong}</span></button>`;
  view.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>subject(b.dataset.s));
- document.getElementById('mist').onclick=mistakes;}
+ document.getElementById('mist').onclick=mistakes;
+ document.getElementById('askb').onclick=()=>ask();}
 
 function subject(id){stop();const s=DATA.find(x=>x.id===id);setTop(s.name,home);
  view.innerHTML=`<div class="mode" role="group" aria-label="Mode"><button type="button" data-m="practice" aria-pressed="${mode==='practice'}">Practice</button><button type="button" data-m="exam" aria-pressed="${mode==='exam'}">Exam</button></div>
@@ -213,6 +247,54 @@ function mistakes(){stop();setTop('My mistakes',home);
  const list=[];DATA.forEach(s=>s.branches.forEach(b=>b.qs.forEach((q,i)=>{const r=P[key(s.id,b.id,i)];if(r&&!r.ok)list.push({s,b,q,r})})));
  view.innerHTML=list.length?list.map(x=>`<div class="rv"><small style="color:var(--muted)">${x.s.name} · ${x.b.name}</small><p>${esc(x.q.q)}</p><div class="a b">Your answer: ${esc(x.q.o[x.r.pick])}</div><div class="a g">Correct: ${esc(x.q.o[x.q.a])}</div></div>`).join('')+`<div class="row"><button class="btn ghost" type="button" id="clr">Clear my progress</button></div>`:`<p class="empty">No mistakes yet. Questions you get wrong will collect here so you can revise them.</p>`;
  const c=document.getElementById('clr');if(c)c.onclick=()=>{P={};save();mistakes()};}
+
+/* ---- Ask the assistant (demo: canned answers, no live AI) ---- */
+const KB=[
+ {s:'med',k:['angina','chest pain','gtn','nitrate'],q:'What is the first-line treatment of stable angina?',src:"Davidson's",ch:'Cardiology',
+  a:['<p>Treatment has two goals: relieve symptoms and prevent heart attacks.</p><ul><li><b>Symptom relief:</b> sublingual GTN for attacks.</li><li><b>First-line regular drug:</b> a beta-blocker or a rate-limiting calcium-channel blocker.</li><li><b>Prevention:</b> aspirin and a statin, plus risk-factor control (smoking, BP, diabetes).</li></ul>'],
+  more:'<p>If symptoms persist on maximal medical therapy, the patient is referred for angiography and possible revascularisation (PCI or CABG).</p>'},
+ {s:'med',k:['dka','ketoacidosis','diabetic keto'],q:'How is diabetic ketoacidosis managed?',src:"Davidson's",ch:'Diabetes',
+  a:['<ul><li><b>Fluids:</b> IV 0.9% sodium chloride first.</li><li><b>Insulin:</b> fixed-rate IV infusion, about 0.1 units/kg/hour.</li><li><b>Potassium:</b> monitor closely and replace, as insulin drives it into cells.</li><li><b>Glucose:</b> add 10% dextrose when blood glucose falls below about 14 mmol/L.</li><li>Find and treat the trigger (infection, missed insulin).</li></ul>'],
+  more:'<p>DKA is resolved when ketones are below 0.6 mmol/L and venous pH is above 7.3. The patient then moves back to subcutaneous insulin.</p>'},
+ {s:'surg',k:['appendicitis','appendix','mcburney','rif pain'],q:'What are the signs of acute appendicitis?',src:'Bailey & Love',ch:'The vermiform appendix',
+  a:['<ul><li>Central abdominal pain that moves to the right iliac fossa.</li><li>Loss of appetite, nausea, low-grade fever.</li><li>Tenderness at McBurney’s point, with guarding.</li><li>Rovsing’s sign: pressing the left iliac fossa causes pain on the right.</li></ul>'],
+  more:'<p>Scoring systems such as the Alvarado score help estimate probability. Ultrasound or CT is used when the diagnosis is unclear.</p>'},
+ {s:'obs',k:['pre-eclampsia','preeclampsia','eclampsia','magnesium'],q:'How is severe pre-eclampsia managed?',src:'Ten Teachers',ch:'Obstetrics',
+  a:['<ul><li><b>Blood pressure:</b> labetalol first line; nifedipine as an alternative.</li><li><b>Seizure prevention:</b> magnesium sulphate.</li><li><b>Monitoring:</b> fluid balance, bloods (platelets, liver, renal), fetal wellbeing.</li><li><b>Definitive treatment:</b> delivery of the placenta, timed by maternal and fetal condition.</li></ul>'],
+  more:'<p>Watch for HELLP syndrome: haemolysis, raised liver enzymes and low platelets.</p>'},
+ {s:'paed',k:['febrile seizure','febrile convulsion','fever fit'],q:'What is a febrile seizure?',src:'Nelson',ch:'Neurology',
+  a:['<p>A seizure with fever in a child aged about 6 months to 5 years, without CNS infection.</p><ul><li><b>Simple:</b> generalised, under 15 minutes, once in 24 hours.</li><li><b>Complex:</b> focal, prolonged, or repeated.</li><li>Most are benign. Treat the cause of the fever and reassure parents.</li><li>A seizure lasting over 5 minutes needs a benzodiazepine.</li></ul>'],
+  more:'<p>About a third of children have another febrile seizure. The risk of later epilepsy is only slightly higher than in other children.</p>'}
+];
+const SUBJ={all:'All',med:'Medicine',surg:'Surgery',obs:'Obs & Gynae',paed:'Paediatrics'};
+let askSub='all';
+function ask(){stop();setTop('Ask the assistant',home);
+ view.innerHTML=`<div class="chips" role="group" aria-label="Search in">${Object.keys(SUBJ).map(k=>`<button type="button" data-f="${k}" aria-pressed="${askSub===k}">${SUBJ[k]}</button>`).join('')}</div>
+ <div class="askbox"><label for="aq" class="label" style="display:block;margin-top:4px">Your question</label><textarea id="aq" placeholder="e.g. How is diabetic ketoacidosis managed?"></textarea>
+ <div class="row" style="margin-top:10px"><button class="btn" type="button" id="go">Ask</button></div>
+ <div class="label">Try one</div><div class="sugs">${KB.filter(x=>askSub==='all'||x.s===askSub).map(x=>`<button type="button" data-sq="${esc(x.q)}">${esc(x.q)}</button>`).join('')}</div></div>
+ <div id="ans"></div>`;
+ view.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{askSub=b.dataset.f;ask()});
+ const go=()=>{const v=document.getElementById('aq').value.trim();if(v)run(v)};
+ document.getElementById('go').onclick=go;
+ view.querySelectorAll('[data-sq]').forEach(b=>b.onclick=()=>{document.getElementById('aq').value=b.dataset.sq;run(b.dataset.sq)});}
+function run(text){const box=document.getElementById('ans');
+ box.innerHTML=`<div class="qa"><div class="thinking">Searching the sources…</div></div>`;box.scrollIntoView({block:'nearest'});
+ const t=text.toLowerCase();const hit=KB.find(x=>(askSub==='all'||x.s===askSub)&&(x.q.toLowerCase()===t||x.k.some(k=>t.includes(k))));
+ setTimeout(()=>{
+  const head=`<div class="qa-q"><p>${esc(text)}</p><button type="button" id="bm" aria-pressed="false" aria-label="Save">☆</button></div>`;
+  if(!hit){box.innerHTML=`<div class="qa">${head}<div class="qa-a"><div class="src">No matching source</div><p>I couldn’t find this in the added sources, so I won’t guess on a medical question.</p></div><div class="fb"><button class="f3" type="button" style="grid-column:1/-1" id="todoc">Send this question to the doctor</button></div><div id="nt"></div></div>`;
+   document.getElementById('todoc').onclick=()=>{document.getElementById('nt').innerHTML='<div class="note">Sent. The doctor will add an answer to the sources.</div>'};}
+  else{box.innerHTML=`<div class="qa">${head}<div class="qa-a"><div class="src">According to <b>${hit.src}</b> · ${hit.ch}</div>${hit.a.join('')}<div id="mr"></div></div>
+   <div class="fb"><button class="f1" type="button" data-fb="ok">Found my answer</button><button class="f2" type="button" data-fb="fix">Needs correction</button><button class="f3" type="button" data-fb="more">Good · show more</button><button class="f4" type="button" data-fb="other">Not helpful · show another</button></div><div id="nt"></div></div>`;
+   box.querySelectorAll('[data-fb]').forEach(b=>b.onclick=()=>{const nt=document.getElementById('nt'),k=b.dataset.fb;
+    if(k==='ok')nt.innerHTML='<div class="note">Thanks. Saved to your history.</div>';
+    if(k==='more'){document.getElementById('mr').innerHTML=hit.more;nt.innerHTML='';}
+    if(k==='other')nt.innerHTML='<div class="note">Only one source covers this so far. More will appear as the doctor adds content.</div>';
+    if(k==='fix'){nt.innerHTML='<div class="note"><label for="fx">What needs correcting?</label><textarea id="fx"></textarea><div class="row" style="margin-top:8px"><button class="btn" type="button" id="fxs">Send to the doctor</button></div></div>';
+     document.getElementById('fxs').onclick=()=>{nt.innerHTML='<div class="note">Sent for review. Thank you.</div>'};}});}
+  const bm=document.getElementById('bm');bm.onclick=()=>{const on=bm.getAttribute('aria-pressed')!=='true';bm.setAttribute('aria-pressed',on);bm.textContent=on?'★':'☆'};
+ },700);}
 
 home();
 </script>
