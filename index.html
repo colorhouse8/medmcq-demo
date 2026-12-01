@@ -1,0 +1,218 @@
+<title>MedMCQ Prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap">
+<style>
+/* Layout: single phone-width column app; header bar + view area; views swap (home, subject, quiz, result, mistakes) */
+:root{
+  --bg:#EEF2F2; --card:#FFFFFF; --ink:#14232A; --muted:#5B6B72; --line:#D9E1E3;
+  --teal:#0F5C63; --teal-soft:#DDEDEE; --amber:#C98A16; --on-teal:#FFFFFF;
+  --good:#1E8A4C; --good-soft:#DFF3E6; --bad:#C2412D; --bad-soft:#FBE5E0;
+  --display:"Plus Jakarta Sans",Inter,system-ui,sans-serif;
+  --body:Inter,system-ui,"Segoe UI",sans-serif;
+  --ar:"IBM Plex Sans Arabic",Tahoma,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1517; --card:#162126; --ink:#E6EEF0; --muted:#94A6AC; --line:#26353B;
+  --teal:#4FB3B9; --teal-soft:#183235; --amber:#E6B04B; --on-teal:#0B1416;
+  --good:#4CC27D; --good-soft:#15301F; --bad:#EC7A66; --bad-soft:#3A1C17; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1517; --card:#162126; --ink:#E6EEF0; --muted:#94A6AC; --line:#26353B;
+  --teal:#4FB3B9; --teal-soft:#183235; --amber:#E6B04B; --on-teal:#0B1416;
+  --good:#4CC27D; --good-soft:#15301F; --bad:#EC7A66; --bad-soft:#3A1C17; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55}
+.app{max-width:520px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+.demo{font-family:var(--ar);direction:rtl;text-align:center;font-size:12.5px;background:var(--amber);color:var(--card);padding:6px 12px;font-weight:600}
+
+.top{display:flex;align-items:center;gap:10px;padding-block:16px 8px;min-height:60px}
+.back{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer;flex:none}
+.top h1{font-family:var(--display);font-size:20px;margin:0;font-weight:800;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brandmark{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--teal);color:var(--on-teal);font-family:var(--display);font-weight:800;font-size:14px;flex:none}
+button:focus-visible,.tile:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+.hello{padding-block:6px 14px}
+.hello h2{font-family:var(--display);font-size:24px;margin:0;text-wrap:balance}
+.hello p{margin:4px 0 0;color:var(--muted)}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-family:var(--display);font-size:20px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted)}
+
+.label{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left;cursor:pointer;color:var(--ink);font:inherit;display:flex;flex-direction:column;gap:8px;min-width:0}
+.tile .ic{width:40px;height:40px;border-radius:12px;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center}
+.tile .ic svg{width:24px;height:24px}
+.tile b{font-family:var(--display);font-size:16px}
+.tile small{color:var(--muted);font-size:12.5px;line-height:1.35}
+.bar{height:5px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal);border-radius:9px}
+
+.wide{width:100%;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.wide .grow{flex:1;min-width:0}
+.wide b{display:block;font-weight:600}
+.wide small{color:var(--muted);font-size:12.5px}
+.wide[disabled]{opacity:.55;cursor:default}
+.pill{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--teal-soft);color:var(--teal);white-space:nowrap}
+.pill.soon{background:var(--line);color:var(--muted)}
+
+.mode{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:14px}
+.mode button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;padding:8px;border-radius:9px;cursor:pointer}
+.mode button[aria-pressed="true"]{background:var(--teal);color:var(--on-teal)}
+.hint{font-size:12.5px;color:var(--muted);margin:-6px 0 14px}
+
+.qhead{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-bottom:6px}
+.timer{font-weight:600;color:var(--amber)}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:10px}
+.qtext{font-size:16.5px;font-weight:500;margin:0 0 14px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;cursor:pointer}
+.opt .k{flex:none;width:26px;height:26px;border-radius:8px;border:1.5px solid var(--line);display:grid;place-items:center;font-weight:600;font-size:13px;background:var(--card)}
+.opt.sel{border-color:var(--teal)} .opt.sel .k{background:var(--teal);color:var(--on-teal);border-color:var(--teal)}
+.opt.right{border-color:var(--good);background:var(--good-soft)} .opt.right .k{background:var(--good);border-color:var(--good);color:var(--card)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)} .opt.wrong .k{background:var(--bad);border-color:var(--bad);color:var(--card)}
+.opt[disabled]{cursor:default}
+.explain{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+.explain h4{margin:0 0 4px;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.explain h4.g{color:var(--good)} .explain h4.b{color:var(--bad)}
+.explain p{margin:0;color:var(--muted);font-size:14px}
+.ref{margin-top:6px;font-size:12px;color:var(--teal);font-weight:600}
+.row{display:flex;gap:10px;margin-top:16px}
+.btn{flex:1;font:inherit;font-weight:600;padding:13px;border-radius:13px;border:0;background:var(--teal);color:var(--on-teal);cursor:pointer}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn[disabled]{opacity:.45;cursor:default}
+.flag{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;padding:0}
+.flag[aria-pressed="true"]{color:var(--amber);font-weight:600}
+
+.score{text-align:center;padding:22px 0 8px}
+.ring{width:140px;height:140px;margin:0 auto;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:32px}
+.score h2{font-family:var(--display);margin:12px 0 2px}
+.score p{color:var(--muted);margin:0}
+.rv{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.rv p{margin:0 0 6px;font-weight:500}
+.rv .a{font-size:13.5px} .rv .a.g{color:var(--good)} .rv .a.b{color:var(--bad)}
+.empty{color:var(--muted);text-align:center;padding:30px 10px}
+footer{text-align:center;font-size:12px;color:var(--muted);padding-top:28px}
+footer b{letter-spacing:.05em;color:var(--amber)}
+</style>
+
+<div class="demo">نموذج تجريبي للعرض — الأسئلة مكتوبة للتجربة فقط وتحتاج مراجعة طبية</div>
+<div class="app">
+  <div class="top" id="top"></div>
+  <div id="view"></div>
+  <footer>Built by <b>MESOPO</b></footer>
+</div>
+
+<script>
+const ICON={
+ med:'<path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/><path d="M8 12h2l1-2 2 4 1-2h2"/>',
+ surg:'<path d="M4 20 15 9"/><path d="m14 4 6 6-4 1-3-3z"/><path d="M6 14l4 4"/>',
+ obs:'<circle cx="12" cy="6" r="3"/><path d="M12 9c-3 0-5 3-5 6 0 2 1 3 2 3h1v3h4v-3h1c1 0 2-1 2-3 0-3-2-6-5-6z"/>',
+ paed:'<circle cx="12" cy="8" r="4"/><path d="M10 7.5h.01M14 7.5h.01M10.5 10c.8.6 2.2.6 3 0"/><path d="M6 21c0-3.3 2.7-6 6-6s6 2.7 6 6"/>'
+};
+const DATA=[
+ {id:'med',name:'Internal Medicine',ref:"Davidson's",icon:'med',branches:[
+  {id:'cardio',name:'Cardiology',qs:[
+   {q:'A 30-year-old woman presents with exertional dyspnoea and a mid-diastolic rumbling murmur at the apex. What is the most common underlying cause of this valve lesion worldwide?',o:['Infective endocarditis','Rheumatic heart disease','Congenital bicuspid valve','Mitral annular calcification'],a:1,e:'The murmur suggests mitral stenosis. Rheumatic heart disease remains the leading cause worldwide, especially in low- and middle-income countries.'},
+   {q:'Which ECG change is usually the earliest sign of hyperkalaemia?',o:['Prolonged PR interval','Loss of P waves','Tall, peaked T waves','Sine-wave pattern'],a:2,e:'Peaked T waves appear first. PR prolongation, P-wave loss, QRS widening and a sine-wave pattern follow as potassium rises.'},
+   {q:'A haemodynamically stable patient has a regular narrow-complex tachycardia at 180/min. Vagal manoeuvres fail. What is the next step?',o:['IV adenosine','Synchronised DC cardioversion','IV amiodarone','Oral digoxin'],a:0,e:'IV adenosine is the drug of choice for stable SVT after vagal manoeuvres. Cardioversion is reserved for haemodynamic instability.'}]},
+  {id:'resp',name:'Respiratory',qs:[
+   {q:'What is the most common causative organism of community-acquired pneumonia in adults?',o:['Haemophilus influenzae','Staphylococcus aureus','Mycoplasma pneumoniae','Streptococcus pneumoniae'],a:3,e:'Streptococcus pneumoniae is the most frequently identified cause of community-acquired pneumonia.'},
+   {q:'Which spirometry finding confirms persistent airflow limitation in COPD?',o:['Post-bronchodilator FEV1/FVC < 0.7','FVC < 80% predicted','Reduced TLCO','Increased residual volume'],a:0,e:'A post-bronchodilator FEV1/FVC ratio below 0.7 confirms airflow obstruction. FEV1 % predicted is then used to grade severity.'},
+   {q:'In a haemodynamically stable patient with a high clinical probability of pulmonary embolism, which test best confirms the diagnosis?',o:['D-dimer','Chest X-ray','CT pulmonary angiography','ECG'],a:2,e:'CTPA is the investigation of choice. D-dimer is useful to rule out PE only when clinical probability is low.'}]},
+  {id:'endo',name:'Endocrinology',qs:[
+   {q:'What is the most common cause of hyperthyroidism in iodine-sufficient regions?',o:['Toxic multinodular goitre','Graves’ disease','Toxic adenoma','Subacute thyroiditis'],a:1,e:'Graves’ disease, caused by TSH-receptor stimulating antibodies, accounts for most cases.'},
+   {q:'Which fluid is used first for resuscitation in adult diabetic ketoacidosis?',o:['5% dextrose','0.45% saline','0.9% sodium chloride','Hartmann’s solution with dextrose'],a:2,e:'0.9% saline is given first. Dextrose is added once glucose falls (usually below 14 mmol/L) while insulin continues.'}]},
+  {id:'git',name:'Gastroenterology',qs:[]},
+  {id:'renal',name:'Nephrology',qs:[]},
+  {id:'neuro',name:'Neurology',qs:[]}]},
+ {id:'surg',name:'Surgery',ref:'Bailey & Love',icon:'surg',branches:[
+  {id:'gi',name:'General & GI',qs:[
+   {q:'What is the most common cause of small bowel obstruction in adults in developed countries?',o:['Hernia','Adhesions','Malignancy','Volvulus'],a:1,e:'Post-operative adhesions are the leading cause. Hernias remain a major cause where abdominal surgery is less common.'}]},
+  {id:'hpb',name:'Hepatobiliary',qs:[
+   {q:'Fever with rigors, right upper quadrant pain and jaundice suggests which diagnosis?',o:['Acute cholecystitis','Biliary colic','Ascending cholangitis','Acute hepatitis'],a:2,e:'This is Charcot’s triad, the classic presentation of ascending cholangitis.'}]},
+  {id:'uro',name:'Urology',qs:[]},
+  {id:'ortho',name:'Orthopaedics',qs:[]}]},
+ {id:'obs',name:'Obs & Gynae',ref:'Ten Teachers',icon:'obs',branches:[
+  {id:'ob',name:'Obstetrics',qs:[
+   {q:'Which drug is used to prevent and treat eclamptic seizures?',o:['Diazepam','Phenytoin','Magnesium sulphate','Labetalol'],a:2,e:'Magnesium sulphate is the agent of choice. Labetalol controls blood pressure but does not prevent seizures.'},
+   {q:'What is the most common cause of primary postpartum haemorrhage?',o:['Retained placenta','Genital tract trauma','Coagulopathy','Uterine atony'],a:3,e:'Uterine atony ("tone") accounts for most cases among the four Ts: tone, trauma, tissue and thrombin.'}]},
+  {id:'gyn',name:'Gynaecology',qs:[]}]},
+ {id:'paed',name:'Paediatrics',ref:'Nelson',icon:'paed',branches:[
+  {id:'resp',name:'Respiratory',qs:[
+   {q:'What is the most common cause of bronchiolitis in infants?',o:['Respiratory syncytial virus','Adenovirus','Rhinovirus','Influenza A'],a:0,e:'RSV causes most cases of bronchiolitis, typically in infants under 1 year during winter.'}]},
+  {id:'cardio',name:'Cardiology',qs:[
+   {q:'Which is the most common cyanotic congenital heart disease presenting after the neonatal period?',o:['Transposition of the great arteries','Tetralogy of Fallot','Tricuspid atresia','Total anomalous pulmonary venous return'],a:1,e:'Tetralogy of Fallot is the most common cyanotic lesion overall. Transposition is the most common to present in the first days of life.'}]},
+  {id:'neo',name:'Neonatology',qs:[]}]}
+];
+
+/* per-viewer progress (convenience only) */
+let P={};try{P=JSON.parse(localStorage.getItem('mcqP')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('mcqP',JSON.stringify(P))}catch(e){}};
+const key=(s,b,i)=>`${s}.${b}.${i}`;
+const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const topEl=document.getElementById('top'),view=document.getElementById('view');
+let mode='practice',S=null,tick=null;
+
+function branchStats(s,b){const n=b.qs.length;let done=0,ok=0;b.qs.forEach((_,i)=>{const r=P[key(s.id,b.id,i)];if(r){done++;if(r.ok)ok++;}});return{n,done,ok};}
+function subjStats(s){let n=0,done=0,ok=0;s.branches.forEach(b=>{const t=branchStats(s,b);n+=t.n;done+=t.done;ok+=t.ok});return{n,done,ok};}
+function setTop(title,back){topEl.innerHTML=(back?`<button class="back" type="button" aria-label="Back" id="bk">←</button>`:`<span class="brandmark">Mq</span>`)+`<h1>${title}</h1>`;if(back)document.getElementById('bk').onclick=back;}
+const stop=()=>{clearInterval(tick);tick=null};
+
+function home(){stop();setTop('MedMCQ');
+ let n=0,done=0,ok=0;DATA.forEach(s=>{const t=subjStats(s);n+=t.n;done+=t.done;ok+=t.ok});
+ const wrong=Object.values(P).filter(r=>!r.ok).length;
+ view.innerHTML=`<div class="hello"><h2>Ready to practise?</h2><p>Pick a subject, then a system.</p></div>
+ <div class="stats"><div class="stat"><b>${done}/${n}</b><span>Answered</span></div><div class="stat"><b>${done?Math.round(ok/done*100):0}%</b><span>Accuracy</span></div><div class="stat"><b>${wrong}</b><span>To review</span></div></div>
+ <div class="label">Subjects</div><div class="grid">${DATA.map(s=>{const t=subjStats(s);return `<button class="tile" type="button" data-s="${s.id}"><span class="ic">${svg(s.icon)}</span><b>${s.name}</b><small>Based on ${s.ref}<br>${t.n} questions · ${s.branches.length} systems</small><span class="bar"><i style="width:${t.n?t.done/t.n*100:0}%"></i></span></button>`}).join('')}</div>
+ <div class="label">Revision</div><button class="wide" type="button" id="mist"><span class="grow"><b>My mistakes</b><small>Questions you got wrong</small></span><span class="pill">${wrong}</span></button>`;
+ view.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>subject(b.dataset.s));
+ document.getElementById('mist').onclick=mistakes;}
+
+function subject(id){stop();const s=DATA.find(x=>x.id===id);setTop(s.name,home);
+ view.innerHTML=`<div class="mode" role="group" aria-label="Mode"><button type="button" data-m="practice" aria-pressed="${mode==='practice'}">Practice</button><button type="button" data-m="exam" aria-pressed="${mode==='exam'}">Exam</button></div>
+ <p class="hint">${mode==='practice'?'See the answer and explanation after each question.':'Timed: 60 seconds per question, answers shown at the end.'}</p>
+ ${s.branches.map(b=>{const t=branchStats(s,b);return `<button class="wide" type="button" data-b="${b.id}" ${t.n?'':'disabled'}><span class="ic" style="display:none"></span><span class="grow"><b>${b.name}</b><small>${t.n?`${t.done}/${t.n} answered`:'Questions being added'}</small></span>${t.n?`<span class="pill">${t.n} Q</span>`:'<span class="pill soon">Soon</span>'}</button>`}).join('')}`;
+ view.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;subject(id)});
+ view.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>start(s,s.branches.find(x=>x.id===b.dataset.b)));}
+
+function start(s,b){S={s,b,i:0,ans:[],flags:{},mode,left:b.qs.length*60};
+ if(mode==='exam')tick=setInterval(()=>{S.left--;const t=document.getElementById('tm');if(t)t.textContent=fmtT(S.left);if(S.left<=0)finish();},1000);
+ quiz();}
+const fmtT=s=>`${Math.floor(s/60)}:${String(Math.max(0,s%60)).padStart(2,'0')}`;
+
+function quiz(){const {s,b,i}=S,q=b.qs[i],picked=S.ans[i],shown=S.mode==='practice'&&picked!=null;
+ setTop(`${b.name}`,()=>subject(s.id));
+ view.innerHTML=`<div class="qhead"><span>Question ${i+1} of ${b.qs.length} · ${S.mode==='exam'?'Exam':'Practice'}</span>${S.mode==='exam'?`<span class="timer" id="tm">${fmtT(S.left)}</span>`:''}</div>
+ <div class="bar"><i style="width:${(i)/b.qs.length*100}%"></i></div>
+ <div class="qcard"><p class="qtext">${esc(q.q)}</p><div class="opts">${q.o.map((o,j)=>{let c='';if(shown){if(j===q.a)c='right';else if(j===picked)c='wrong';}else if(j===picked)c='sel';return `<button class="opt ${c}" type="button" data-o="${j}" ${shown?'disabled':''}><span class="k">${'ABCD'[j]}</span><span>${esc(o)}</span></button>`}).join('')}</div>
+ ${shown?`<div class="explain"><h4 class="${picked===q.a?'g':'b'}">${picked===q.a?'Correct':'Incorrect'}</h4><p>${esc(q.e)}</p><div class="ref">Topic reference: ${s.ref} · ${b.name}</div></div>`:''}
+ <div class="row" style="justify-content:space-between;align-items:center;margin-top:12px"><button class="flag" type="button" id="fl" aria-pressed="${!!S.flags[i]}">${S.flags[i]?'★ Flagged':'☆ Flag for review'}</button></div></div>
+ <div class="row">${i>0?'<button class="btn ghost" type="button" id="prev">Previous</button>':''}<button class="btn" type="button" id="next" ${picked==null?'disabled':''}>${i===b.qs.length-1?'Finish':'Next'}</button></div>`;
+ view.querySelectorAll('[data-o]').forEach(el=>el.onclick=()=>{const j=+el.dataset.o;S.ans[i]=j;if(S.mode==='practice'){P[key(s.id,b.id,i)]={ok:j===q.a,pick:j};save();}quiz();});
+ document.getElementById('fl').onclick=()=>{S.flags[i]=!S.flags[i];quiz()};
+ document.getElementById('next').onclick=()=>{if(i===b.qs.length-1)finish();else{S.i++;quiz()}};
+ const pv=document.getElementById('prev');if(pv)pv.onclick=()=>{S.i--;quiz()};}
+
+function finish(){stop();const {s,b}=S;let ok=0;
+ b.qs.forEach((q,i)=>{const p=S.ans[i];if(p===q.a)ok++;if(S.mode==='exam'&&p!=null){P[key(s.id,b.id,i)]={ok:p===q.a,pick:p}}});save();
+ const pct=Math.round(ok/b.qs.length*100),C=2*Math.PI*60;
+ setTop('Results',()=>subject(s.id));
+ view.innerHTML=`<div class="score"><div class="ring"><svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="60" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="70" cy="70" r="60" fill="none" stroke="${pct>=50?'var(--good)':'var(--bad)'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}"/></svg><b>${pct}%</b></div>
+ <h2>${ok} of ${b.qs.length} correct</h2><p>${s.name} · ${b.name}</p></div>
+ <div class="label">Review</div>${b.qs.map((q,i)=>{const p=S.ans[i];return `<div class="rv"><p>${i+1}. ${esc(q.q)}</p><div class="a ${p===q.a?'g':'b'}">${p==null?'Not answered':'Your answer: '+esc(q.o[p])}</div>${p!==q.a?`<div class="a g">Correct: ${esc(q.o[q.a])}</div>`:''}</div>`}).join('')}
+ <div class="row"><button class="btn ghost" type="button" id="again">Try again</button><button class="btn" type="button" id="hm">Home</button></div>`;
+ document.getElementById('again').onclick=()=>{mode=S.mode;start(s,b)};document.getElementById('hm').onclick=home;}
+
+function mistakes(){stop();setTop('My mistakes',home);
+ const list=[];DATA.forEach(s=>s.branches.forEach(b=>b.qs.forEach((q,i)=>{const r=P[key(s.id,b.id,i)];if(r&&!r.ok)list.push({s,b,q,r})})));
+ view.innerHTML=list.length?list.map(x=>`<div class="rv"><small style="color:var(--muted)">${x.s.name} · ${x.b.name}</small><p>${esc(x.q.q)}</p><div class="a b">Your answer: ${esc(x.q.o[x.r.pick])}</div><div class="a g">Correct: ${esc(x.q.o[x.q.a])}</div></div>`).join('')+`<div class="row"><button class="btn ghost" type="button" id="clr">Clear my progress</button></div>`:`<p class="empty">No mistakes yet. Questions you get wrong will collect here so you can revise them.</p>`;
+ const c=document.getElementById('clr');if(c)c.onclick=()=>{P={};save();mistakes()};}
+
+home();
+</script>
