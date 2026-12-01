@@ -293,6 +293,7 @@ function run(text){const box=document.getElementById('ans');
     if(k==='other')nt.innerHTML='<div class="note">Only one source covers this so far. More will appear as the doctor adds content.</div>';
     if(k==='fix'){nt.innerHTML='<div class="note"><label for="fx">What needs correcting?</label><textarea id="fx"></textarea><div class="row" style="margin-top:8px"><button class="btn" type="button" id="fxs">Send to the doctor</button></div></div>';
      document.getElementById('fxs').onclick=()=>{nt.innerHTML='<div class="note">Sent for review. Thank you.</div>'};}});}
+  box.scrollIntoView({behavior:'smooth',block:'start'});
   const bm=document.getElementById('bm');bm.onclick=()=>{const on=bm.getAttribute('aria-pressed')!=='true';bm.setAttribute('aria-pressed',on);bm.textContent=on?'★':'☆'};
  },700);}
 
